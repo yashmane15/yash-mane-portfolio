@@ -1,0 +1,11 @@
+import 'dotenv/config';
+const decoded = Buffer.from(process.env.ADMIN_PASSWORD_HASH_B64 || '', 'base64').toString('utf8');
+const configured = (name) => process.env[name] ? 'configured' : 'missing';
+console.log(`DATABASE_URL: ${configured('DATABASE_URL')}`);
+console.log(`ADMIN_USERNAME: ${configured('ADMIN_USERNAME')}`);
+console.log(`ADMIN_PASSWORD_HASH_B64: ${configured('ADMIN_PASSWORD_HASH_B64')}`);
+console.log(`DECODED HASH PREFIX: ${/^\$2[aby]\$\d{2}\$/.test(decoded) ? decoded.slice(0, 7) : 'invalid'}`);
+console.log(`DECODED HASH LENGTH: ${decoded.length}`);
+console.log(`SESSION_SECRET LENGTH: ${(process.env.SESSION_SECRET || '').length}`);
+console.log(`GEMINI_API_KEY: ${configured('GEMINI_API_KEY')}`);
+if (decoded.length !== 60 || !/^\$2[aby]\$\d{2}\$/.test(decoded) || (process.env.SESSION_SECRET || '').length < 64) process.exitCode = 1;
